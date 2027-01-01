@@ -34,8 +34,8 @@ BASE_URL=https://community-indicators-map.sallvain.workers.dev npm test
 ## Putting it online
 
 A push to `main` runs the tests, then `wrangler deploy`, then checks the live site
-(`.github/workflows/deploy.yml`). To do it by hand: `npx wrangler login`, then
-`npm run deploy`.
+(`.github/workflows/deploy.yml`). To do it by hand: `fnox exec -- npm run deploy`.
+The Cloudflare key is in `fnox.toml`, encrypted.
 
 | GitHub setting          | Where                    | What it is for                       |
 | ----------------------- | ------------------------ | ------------------------------------ |
