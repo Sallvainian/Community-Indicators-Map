@@ -1,0 +1,92 @@
+# Logs
+logs
+*.log
+
+node_modules
+dist
+.wrangler
+*.local
+
+# The map's raw downloads and half-built files (well over 1 GB). pipeline/ makes
+# them again; only the finished files in site/data/ are tracked.
+/pipeline/raw/
+/pipeline/build/
+/pipeline/.venv/
+__pycache__/
+
+# fnox: secrets are age-encrypted inline in fnox.toml, which is safe to commit.
+# The private key and plain-text copies never are.
+fnox.local.toml
+mise.local.toml
+.env
+.env.*
+!.env.example
+.dev.vars
+gha-creds-*.json
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+/.auth/
+
+# Test coverage reports
+coverage/
+
+# Editor and system files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.sw?
+
+# AI tool configs (local to each machine)
+.claude/*
+!.claude/hooks/
+!.claude/commands/
+!.claude/rules/
+CLAUDE.md
+.agent/
+.agents/
+.codex/
+.cursor/
+.gemini/
+.grok/
+.opencode/
+.worktrees/
+
+# MCP server config and artifacts
+.mcp.json
+.playwright-mcp/
+.playwright-cli/
+.playwright/
+.serena/
+
+# Working directories
+output/
+tmp/
+
+# BMAD: the installed method stays local; specs, tickets and review reports are
+# tracked. `/*` rather than a bare folder name, so the lines below can add
+# folders back.
+_bmad-output/*
+!_bmad-output/specs/
+!_bmad-output/initiative-*/
+!_bmad-output/backlog/
+!_bmad-output/archive/
+!_bmad-output/test-artifacts/
+_bmad-output/test-artifacts/**/*.png
+.bmad-loop/runs/
+.bmad-loop/cache/
+.bmad-loop/archive/
+.bmad-loop/policy.toml
+.bmad-loop/profiles/
+
+# BMAD's own settings are shared, personal ones (*.user.toml) are not.
+_bmad/*
+!_bmad/custom/
+_bmad/custom/*
+!_bmad/custom/*.toml
+_bmad/custom/*.user.toml

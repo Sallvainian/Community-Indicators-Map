@@ -1,0 +1,50 @@
+# Community Indicators Map
+
+A map of the United States that shades states, counties, cities and neighborhoods by
+crime, income, education, population, housing and health. Pick what to show from the
+list, search for a place, and click an area to see all its numbers.
+
+Live at https://community-indicators-map.sallvain.workers.dev/
+
+## What is in here
+
+| Folder               | What it holds                                                      |
+| -------------------- | ------------------------------------------------------------------ |
+| `site/`              | The whole website. Cloudflare serves this folder exactly as it is  |
+| `site/data/`         | The numbers and map shapes, one file per state plus a few shared   |
+| `pipeline/`          | The scripts that download the official numbers and make those files |
+| `tests/`             | Checks that open the map at computer and phone size                |
+| `.github/workflows/` | Runs the checks, and puts changes on `main` on the live site       |
+
+## Running it
+
+```bash
+npm ci
+npx playwright install chromium   # once, for the tests
+npm run dev                       # http://127.0.0.1:8788
+npm test
+```
+
+To run the same checks on the live site:
+
+```bash
+BASE_URL=https://community-indicators-map.sallvain.workers.dev npm test
+```
+
+## Putting it online
+
+A push to `main` runs the tests, then `wrangler deploy`, then checks the live site
+(`.github/workflows/deploy.yml`). To do it by hand: `npx wrangler login`, then
+`npm run deploy`.
+
+| GitHub setting          | Where                    | What it is for                       |
+| ----------------------- | ------------------------ | ------------------------------------ |
+| `CLOUDFLARE_API_TOKEN`  | `production` environment | Lets the workflow update the site    |
+| `CLOUDFLARE_ACCOUNT_ID` | `production` environment | Which Cloudflare account it is in    |
+| `SITE_URL`              | Repository variable      | The address the last check opens     |
+
+## Where the numbers come from
+
+U.S. Census Bureau (American Community Survey 2020 to 2024), CDC (PLACES and injury
+deaths 2022 to 2024), FBI (Crime in the United States 2025), and Minneapolis and St. Paul
+police reports (2024 to 2026). The map's "i" button explains each one and its limits.

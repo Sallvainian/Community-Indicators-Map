@@ -1,0 +1,5 @@
+# LF everywhere, whatever machine checks the repo out.
+* text=auto eol=lf
+
+# Built by pipeline/, one very long line each: a text diff of them is useless.
+site/data/*.json -diff linguist-generated
