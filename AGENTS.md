@@ -2,7 +2,7 @@
 
 Rules for AI agents working in this repo. The README says what each folder is.
 
-The owner is not a developer. Explain changes in plain language.
+Explain changes in plain language, for a reader who does not write code.
 
 ## How it works
 

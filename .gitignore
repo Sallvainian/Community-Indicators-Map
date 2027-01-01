@@ -1,6 +1,7 @@
 # Logs
 logs
 *.log
+npm-debug.log*
 
 node_modules
 dist
@@ -21,23 +22,28 @@ mise.local.toml
 .env
 .env.*
 !.env.example
+env.test
 .dev.vars
 gha-creds-*.json
 
-# Playwright
-/test-results/
-/playwright-report/
+# Playwright and test reports
+**/test-results/
+**/playwright-report/
+**/playwright-output/
+playwright-results.json
+test-results.json
+failures-ai.md
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
 /.auth/
+tests/.auth/
 
 # Test coverage reports
 coverage/
 
 # Editor and system files
-.vscode/*
-!.vscode/extensions.json
+.vscode/
 .idea
 .DS_Store
 *.sw?
@@ -48,13 +54,26 @@ coverage/
 !.claude/commands/
 !.claude/rules/
 CLAUDE.md
+CLAUDE.local.md
+.claude_settings.json
+.claude-os/
 .agent/
 .agents/
+.agentvibes/
+.auto-claude/
+.auto-claude-*
+.code
 .codex/
+.contextstream/
 .cursor/
+.cursorrules
 .gemini/
+.github/commands/
 .grok/
 .opencode/
+.security-key
+.sidecar/
+.todos/
 .worktrees/
 
 # MCP server config and artifacts

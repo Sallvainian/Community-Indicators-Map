@@ -3,43 +3,174 @@ name: Claude Code Review
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
-    # Optional: Only run on specific file changes
-    # paths:
-    #   - "src/**/*.ts"
-    #   - "src/**/*.tsx"
-    #   - "src/**/*.js"
-    #   - "src/**/*.jsx"
 
 jobs:
   claude-review:
-    # Optional: Filter by PR author
-    # if: |
-    #   github.event.pull_request.user.login == 'external-contributor' ||
-    #   github.event.pull_request.user.login == 'new-developer' ||
-    #   github.event.pull_request.author_association == 'FIRST_TIME_CONTRIBUTOR'
-
+    # Bot-authored PRs are skipped: the action fails on them rather than
+    # skipping. claude[bot] is the exception, matched by `allowed_bots` below,
+    # so Claude's own PRs still get reviewed.
+    if: |
+      !github.event.pull_request.draft &&
+      !github.event.pull_request.merged &&
+      (github.event.pull_request.user.type != 'Bot' ||
+       github.event.pull_request.user.login == 'claude[bot]')
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
-      pull-requests: read
-      issues: read
+      pull-requests: write
       id-token: write
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
+
+      # Installed here because the review agent has no network once it runs.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Run Claude Code Review
         id: claude-review
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
-          plugins: 'code-review@claude-code-plugins'
-          prompt: '/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}'
-          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
-          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
-          # or https://code.claude.com/docs/en/cli-reference for available options
+          track_progress: true
+          # Keep one comment per PR, updated on every push.
+          use_sticky_comment: true
+          # Run subagents in the foreground, or a review can end with no verdict.
+          settings: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"}}'
+          allowed_bots: 'claude'
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
 
+            You are a code review agent. You always deliver exactly one comment
+            containing the complete review — never a running commentary spread
+            across several. Be terse: report what matters and nothing else.
+
+            Review only what this PR changes; read surrounding code only to judge
+            impact. You have `git commit` and `git push` in your default tool set:
+            do not use them. Do not edit files, approve the PR, or request changes.
+            Your only output is the one comment.
+
+            ## Before reviewing
+
+            1. Read `AGENTS.md` (it may already be in your context). It is the
+               authoritative statement of this repo's policy, layout, conventions
+               and known pitfalls.
+            2. Run `gh pr view ${{ github.event.pull_request.number }} --json files --jq '.files[].path'` to see
+               which files changed. If none are in `site/data/`, run
+               `gh pr diff ${{ github.event.pull_request.number }}` for the full diff. If some are, that command
+               fails or floods you: those files are generated, megabytes on one line. Read the
+               other files' patches with
+               `gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files --paginate --jq '.[] | select(.filename | startswith("site/data/") | not) | {filename, patch}'`
+               and never print a `site/data/` file.
+            3. Check if the diff ONLY contains lockfiles, markdown or version bumps. If so, skip the
+               review entirely and make your comment read exactly: "No reviewable changes."
+            4. This workflow re-runs on every push. Your comment is reused and rewritten
+               in place, so write it as a complete standalone review of the CURRENT diff —
+               not a delta against your last one. If something you previously flagged is
+               now fixed, simply drop it rather than narrating the change.
+
+            ## Filter gate (2-of-4 rule)
+
+            Only report a finding if AT LEAST TWO of these criteria are met:
+            - You can quote the exact violated line from `AGENTS.md`, naming its section
+            - The finding is introduced in THIS PR's diff (not pre-existing code)
+            - It will cause incorrect runtime behavior, a bug, or a security vulnerability
+            - It is objectively wrong (not a style preference)
+
+            This gate governs the WHOLE review, not the Issues Found section alone.
+            If fewer than two criteria are met, drop the finding entirely — delete it.
+            Do NOT demote it to Suggestions. Suggestions is not the overflow bin for
+            findings that failed this gate; it carries its own additional bar, below.
+
+            ## Project checks
+
+            Check the diff against every rule in `AGENTS.md` first — that is where
+            real bugs in this repo live. Quote the rule for any finding against it,
+            as the filter gate requires.
+
+            ## General checks
+
+            Then, subject to the same filter gate:
+            - **Bugs**: Logic errors, null/undefined access, off-by-one errors, missing files the page asks for
+            - **Numbers**: A missing value shown as 0, a wrong unit ("per 1,000" and "per 100,000"), a list sorted or
+              filtered apart from the shapes it matches by position, `site/data/` changed with no change in `pipeline/`
+            - **Security**: Text from the data put on the page as HTML, exposed secrets, private information in `site/`
+            - **Phone and keyboard**: A change that breaks the map at phone width, touch, or keyboard use
+            - **Workflows**: The Cloudflare credentials readable outside the `deploy` job
+
+            ## Output Format
+
+            `track_progress: true` means the action already created a comment for you
+            and owns it. Deliver the ENTIRE review by updating that comment with
+            `mcp__github_comment__update_claude_comment`. Do not call `gh pr comment`
+            — that creates a second, unowned comment which `use_sticky_comment`
+            cannot dedupe, which is exactly the accumulation this setup avoids.
+            Never post inline comments. Never split findings across several comments.
+
+            Use this structure, omitting any section that would be empty:
+
+            **Summary** — one or two sentences on what this PR changes.
+
+            **Issues Found** — problems that passed the filter gate above. For each:
+            `path/to/file.js:42` — what is wrong, and the fix. Include a suggestion
+            block where a one-click fix is possible. Order by user impact, highest
+            first.
+
+            **Suggestions** — non-blocking improvements, same `file:line` format. A
+            suggestion must pass the filter gate above AND clear both of these:
+
+            - **Reachable today.** The condition must be reachable from code that
+              exists in the repo right now. If it only manifests once a config value
+              is changed, a `null` is replaced with a real value, or a caller that
+              has not been written yet appears, it is not reachable — drop it.
+              Catching yourself writing "unreachable today, but…", "harmless while
+              nothing calls this", or "once X is set to a real value" IS the signal
+              to drop it, not a caveat to ship alongside it.
+            - **Named user consequence.** Say what a person using this map
+              experiences differently — what they see, lose, wait for, or cannot do.
+              If you cannot name that, it is not a suggestion. Internal consistency,
+              stale or inaccurate comments, naming, and scope-creep observations
+              never clear this bar on their own.
+
+            Order suggestions by user impact, highest first — the one affecting the
+            most users, or costing them the most, leads. There is no cap: every
+            suggestion clearing both bars belongs in the list, however many that is.
+
+            **Minor** — at most ONE line, total, for findings that pass the filter
+            gate but name no user consequence (wrong comments, internal
+            inconsistency, scope creep). Bare `file:line` references, a few words
+            each. Omit the section entirely rather than padding it out.
+
+            **Verdict** — a single line stating whether anything blocks merge.
+
+            If nothing passed the filter gate, the whole comment is the Summary plus
+            `**Verdict** — no blocking issues.`
+
+            ## FORBIDDEN
+
+            - Praise or compliments ("Great job!", "Nice work on this!")
+            - Open-ended questions ("Have you considered...?")
+            - Emojis
+            - Style preferences (naming, formatting)
+            - Commenting on code outside the PR diff
+            - Suggesting tests unless a bug is found that tests would catch
+            - Documentation suggestions unless a public API changed
+            - Editing files, committing, pushing, approving, or requesting changes
+
+          claude_args: |
+            --model claude-opus-5-6
+            --effort high
+            --allowedTools "Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh api:*),Bash(npm test),Bash(npm run typecheck)"
