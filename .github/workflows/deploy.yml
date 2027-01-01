@@ -15,6 +15,7 @@ on:
       - '_bmad-output/**'
       - '.bmad-loop/**'
       - 'skills-lock.json'
+      - '.github/dependabot.yml'
       # Every workflow except this one, so a repair to it ships by being pushed.
       - '.github/workflows/claude*.yml'
       - '.github/workflows/test.yml'
