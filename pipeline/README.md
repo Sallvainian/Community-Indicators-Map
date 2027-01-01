@@ -4,6 +4,9 @@ These scripts download the official files and turn them into `site/data/`. They 
 need to run when a source publishes new numbers, about once a year. The FBI is usually
 the last one, in late summer or fall.
 
+[DATA_SOURCES.md](../DATA_SOURCES.md) says what each source allows, how the numbers are made
+and how sure they are. Update it after every rebuild.
+
 ```bash
 npm ci
 python3 -m venv pipeline/.venv
