@@ -19,6 +19,7 @@ on:
       # Every workflow except this one, so a repair to it ships by being pushed.
       - '.github/workflows/claude*.yml'
       - '.github/workflows/test.yml'
+      - '.github/workflows/dependabot-auto-merge.yml'
   workflow_dispatch:
 
 permissions:
