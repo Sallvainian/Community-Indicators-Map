@@ -48,3 +48,17 @@ The Cloudflare key is in `fnox.toml`, encrypted.
 U.S. Census Bureau (American Community Survey 2020 to 2024), CDC (PLACES and injury
 deaths 2022 to 2024), FBI (Crime in the United States 2025), and Minneapolis and St. Paul
 police reports (2024 to 2026). The map's "i" button explains each one and its limits.
+[DATA_SOURCES.md](DATA_SOURCES.md) has the full list, with the credit each source asks for.
+
+## Taking part
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to suggest or make a change
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): how people are expected to treat each other
+- [SECURITY.md](SECURITY.md): how to report a security problem privately
+- [Privacy policy](https://community-indicators-map.sallvain.workers.dev/privacy): what the site does with visitors' information
+
+## License
+
+The project's own code and writing are under the [MIT license](LICENSE). The data, map
+outlines and typeface belong to others and keep
+[their own terms](DATA_SOURCES.md#what-the-mit-license-covers).

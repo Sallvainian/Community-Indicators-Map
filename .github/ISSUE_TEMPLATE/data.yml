@@ -1,0 +1,34 @@
+name: A number looks wrong
+description: A number, place name, border or source on the map seems to be wrong or missing.
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gray or "–" means the source gives no number there. [DATA_SOURCES.md](https://github.com/Sallvainian/Community-Indicators-Map/blob/main/DATA_SOURCES.md) explains the sources and their limits.
+        Issues are public. Please leave out home addresses and other private information.
+  - type: input
+    id: place
+    attributes:
+      label: Which place?
+      placeholder: City, county or state, or the area's number from its details
+    validations:
+      required: true
+  - type: input
+    id: measure
+    attributes:
+      label: Which measure?
+      placeholder: For example, household income
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What does the map show, and what should it show?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where did you find the right number?
+      description: A link to the official source, and the year it covers. Leave this empty if you are not sure.
