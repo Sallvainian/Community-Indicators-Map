@@ -13,12 +13,14 @@
     "esbuild": true,
     "workerd": true,
     "fsevents": true,
-    "@seontechnologies/playwright-utils": false
+    "@seontechnologies/playwright-utils": false,
+    "msgpackr-extract": false
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@seontechnologies/playwright-utils": "^4.7.0",
     "@types/node": "^26.6.12",
+    "mapshaper": "0.6.102",
     "typescript": "^7.1.2",
     "wrangler": "^4.177.0"
   },
@@ -26,6 +28,7 @@
     "unzipper": "^0.12.5",
     "ws": "^8.21.0",
     "glob": "^14.0.6",
-    "uuid@^8.0.0": "^11.1.1"
+    "uuid@^8.0.0": "^11.1.1",
+    "adm-zip": "^0.6.0"
   }
 }
