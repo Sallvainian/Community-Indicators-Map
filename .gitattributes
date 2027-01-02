@@ -3,3 +3,4 @@
 
 # Built by pipeline/, one very long line each: a text diff of them is useless.
 site/data/*.json -diff linguist-generated
+site/data/more/*.json -diff linguist-generated

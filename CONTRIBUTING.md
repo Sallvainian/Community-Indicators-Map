@@ -17,7 +17,7 @@ Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT
 You need Git and the version of Node.js in [`.node-version`](.node-version). Then follow
 "Running it" in [README.md](README.md).
 
-Rebuilding the numbers also needs Python 3, zsh and about 1.7 GB of downloads. Most changes do
+Rebuilding the numbers also needs Python 3, zsh and about 3 GB of downloads. Most changes do
 not need it. The steps are in [`pipeline/README.md`](pipeline/README.md).
 
 ## Making a change
