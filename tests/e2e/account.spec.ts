@@ -78,7 +78,7 @@ async function saveAs(page: Page, name: string) {
   await page.getByRole('button', { name: '☆ Save' }).click();
   await page.getByLabel('Name for this place').fill(name);
   await page.getByLabel('Name for this place').press('Enter');
-  await expect(page.getByRole('button', { name: '★ Saved' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '★ Saved' })).toBeFocused();
 }
 
 const places = (page: Page) => page.locator('#account li .name');
@@ -264,6 +264,7 @@ test('a name being typed survives a redraw, and Escape only cancels the naming',
   await expect(name).toHaveValue('Grandma');
   await page.keyboard.press('Escape');
   await expect(name).toBeHidden();
+  await expect(page.getByRole('button', { name: '☆ Save' })).toBeFocused();
   await expect(page.locator('#info header')).toContainText('Keewaydin, Minneapolis');
 });
 
