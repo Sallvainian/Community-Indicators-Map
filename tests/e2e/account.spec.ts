@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { expect, type Page, type TestInfo } from '@playwright/test';
 // Fails a test when any file the page asks for answers with an error.
 import { test } from '@seontechnologies/playwright-utils/network-error-monitor/fixtures';
@@ -104,6 +105,32 @@ for (const company of ['Google', 'GitHub', 'Apple'] as const)
     await openList(page);
     await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
   });
+
+/** Asks the test database directly, for what the page cannot show. */
+function database(sql: string) {
+  const where = ['-c', 'wrangler.test.jsonc', '--persist-to', '.wrangler/test'];
+  const answer = execFileSync('node_modules/.bin/wrangler', ['d1', 'execute', 'DB', '--local', ...where, '--json', '--command', sql], { encoding: 'utf8' });
+  return JSON.parse(answer.slice(answer.indexOf('[')))[0].results;
+}
+
+test('the daily cleanup clears sign-ins that have ended and no others', async ({ page, browser, request }, info) => {
+  test.slow(); // starts wrangler twice
+  const [ann, bob] = [someone('ann', info), someone('bob', info)];
+  await signIn(page, 'Google', ann);
+  const other = await (await browser.newContext(info.project.use)).newPage();
+  await signIn(other, 'Google', bob);
+  await other.context().close();
+
+  const ended = database(
+    `UPDATE session SET expiresAt = '2020-01-01T00:00:00.000Z' WHERE userId = (SELECT id FROM user WHERE email = '${bob}@example.com') RETURNING id`,
+  );
+  expect(ended).toHaveLength(1);
+  expect((await request.get('/cdn-cgi/handler/scheduled')).ok()).toBe(true); // what Cloudflare does once a day
+  const left = database(
+    `SELECT u.name FROM session s JOIN user u ON u.id = s.userId WHERE u.email IN ('${ann}@example.com', '${bob}@example.com')`,
+  );
+  expect(left).toEqual([{ name: ann }]);
+});
 
 test('a saved place is kept, and only its owner sees it', async ({ page, browser }, info) => {
   await signIn(page, 'Google', someone('ann', info));

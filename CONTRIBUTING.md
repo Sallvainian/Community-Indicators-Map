@@ -32,8 +32,7 @@ that matter most:
 - For a new source, or a new year of an old one, update [DATA_SOURCES.md](DATA_SOURCES.md) with
   its terms, years and credit. Free to download does not always mean free to reuse.
 - If a change affects what the site stores or sends about visitors, update
-  the privacy policy in `site/privacy.html` and its date too. Important changes also need a note in the project's
-  [releases](https://github.com/Sallvainian/Community-Indicators-Map/releases).
+  the privacy policy in `site/privacy.html` and its date too.
 
 ## Checking it
 
