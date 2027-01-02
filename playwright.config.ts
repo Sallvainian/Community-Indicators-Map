@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Not the port npm run dev uses, so the two never mix.
 const PORT = 8789;
-// Set BASE_URL to run the same checks against the live site.
+// Set BASE_URL to run the checks against the live site, all but account.spec.ts.
 const baseURL = process.env.BASE_URL ?? `http://127.0.0.1:${PORT}`;
 
 const test = '-c wrangler.test.jsonc --persist-to .wrangler/test';

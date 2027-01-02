@@ -31,16 +31,23 @@ npm test
 Open it as `localhost`, not `127.0.0.1`: Google and GitHub only send people back to the
 address they were given. The tests use made-up people, so they need no keys.
 
-To run the same checks on the live site:
+To run the checks on the live site:
 
 ```bash
 BASE_URL=https://community-indicators-map.sallvain.workers.dev npm test
 ```
 
+This skips the sign-in and saved-places checks (`tests/e2e/account.spec.ts`), because the
+live site does not have the made-up people they need. Plain `npm test` runs those too.
+
 ## Putting it online
 
 A push to `main` runs the tests, then `npm run deploy`, then checks the live site
-(`.github/workflows/deploy.yml`). To do it by hand: `fnox exec -- npm run deploy`.
+(`.github/workflows/deploy.yml`). None of that happens when every file in the push is on
+that workflow's `paths-ignore` list, which covers `.md` files, `tests/`, `pipeline/` and some
+settings files. So a push that only changes documentation, like this page, does not deploy.
+
+To deploy by hand: `fnox exec -- npm run deploy`.
 The Cloudflare key is in `fnox.toml`, encrypted. So are the sign-in keys, which the live
 site reads from its own copy on Cloudflare (`wrangler secret put NAME`).
 

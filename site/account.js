@@ -102,6 +102,7 @@ saveRow=(h,title)=>{
     if(h.kind!=='t'||h.label){add(title);return;}
     naming=key;typed=null;card();
   }));
+  for(const e of row.querySelectorAll('button,input'))e.dataset.f='save';   // so card() puts the keyboard back here after a redraw
   const note=trouble&&make('span',trouble,'bad');
   return note?[row,note]:[row];
 };

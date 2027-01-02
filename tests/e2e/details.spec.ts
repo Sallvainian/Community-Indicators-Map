@@ -178,6 +178,23 @@ test('everything works from the keyboard', async ({ page }) => {
   await expect(page.locator('#legend b')).toHaveText('Property crime');
 });
 
+test('the keyboard stays on Save when late numbers redraw the card', async ({ page }) => {
+  let arrive = () => {};
+  const late = new Promise<void>((resolve) => (arrive = resolve));
+  await page.route('**/data/more/*.json', async (route) => {
+    await late;
+    await route.continue();
+  });
+  await openKeewaydin(page);
+  await measure(page, 'Household income').click();
+  const save = page.getByRole('button', { name: '☆ Save' });
+  await save.focus();
+  await expect(page.locator('#info')).toContainText('Loading…');
+  arrive();
+  await expect(page.locator('#info')).not.toContainText('Loading…');
+  await expect(save).toBeFocused();
+});
+
 test('outlines stay quiet until a place is pointed at or selected', async ({ page }, info) => {
   /** How much of the map is the strong black that only the hovered and selected places get. */
   const strong = () =>
