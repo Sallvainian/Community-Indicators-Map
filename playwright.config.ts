@@ -1,8 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 8788;
+// Not the port npm run dev uses, so the two never mix.
+const PORT = 8789;
 // Set BASE_URL to run the same checks against the live site.
 const baseURL = process.env.BASE_URL ?? `http://127.0.0.1:${PORT}`;
+
+const test = '-c wrangler.test.jsonc --persist-to .wrangler/test';
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -16,10 +19,11 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['Pixel 7'] } },
   ],
   // The same file server Cloudflare runs, so a missing file is a 404 here too.
+  // wrangler.test.jsonc answers for Google, GitHub and Apple, so no key is needed.
   webServer: process.env.BASE_URL
     ? undefined
     : {
-        command: `npx wrangler dev --port ${PORT}`,
+        command: `npx wrangler d1 migrations apply DB --local ${test} && npx wrangler dev --port ${PORT} ${test}`,
         url: baseURL,
         reuseExistingServer: !process.env.CI,
       },

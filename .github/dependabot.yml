@@ -3,7 +3,8 @@
 
 version: 2
 updates:
-  # npm dependencies. All of them are development tools: the site itself uses none.
+  # npm dependencies. All but better-auth and jose, which run sign-in, are
+  # development tools: the page itself uses none.
   - package-ecosystem: 'npm'
     directory: '/'
     schedule:

@@ -2,7 +2,7 @@
 # Writes build/values.pkl and build/fbi.json.
 
 import pandas as pd, numpy as np, json, re, sys, os, glob, openpyxl, warnings
-import geopandas as gpd
+import fbi
 warnings.filterwarnings('ignore')
 M=os.path.dirname(os.path.abspath(__file__)); R=M+'/raw'; B=M+'/build'; os.makedirs(B,exist_ok=True)
 TERR={'60','66','69','72','78'}
@@ -65,11 +65,7 @@ for a,k in IN.items():
     print(k,'st',put('st',s.loc[a]['mean'],k),'co',put('co',cg.loc[a]['mean'],k)); D.loc[('us',''),k]=n.loc[a,'mean']
     e=g[g.intent==a].explode('t'); e['t']=e.t.str.strip(); print(k,'tr',put('tr',e.drop_duplicates('t').set_index('t').rate,k))
 # --- FBI
-SN={r.NAME:r.STATEFP for r in gpd.read_file(f'{R}/geo/cb_2024_us_state_5m.zip').itertuples() if r.STATEFP not in TERR}
-fips={k.lower():v for k,v in SN.items()}
-def num(v): 
-    try: return float(str(v).replace(',',''))
-    except: return np.nan
+SN=fbi.SN; fips=fbi.fips; num=fbi.num
 ws=openpyxl.load_workbook(glob.glob(f'{R}/fbi/est/CIUS_Table_5_*')[0],data_only=True).active
 CR={}; cur=None
 for r in ws.iter_rows(values_only=True):
@@ -77,37 +73,9 @@ for r in ws.iter_rows(values_only=True):
     if cur and any(str(c).strip().startswith('State Total') or (str(c).strip()=='Total' and cur=='11') for c in r if c is not None):
         v=[num(c) for c in r if c is not None and not np.isnan(num(c))]; CR.setdefault(('st',cur),v)
 print('fbi states',len(CR),set(SN.values())-{k[1] for k in CR}, CR[('st','27')], CR.get(('st','11')))
-mun=pd.read_csv(f'{B}/muni.csv',dtype=str)
-def nk(s): 
-    s=s.lower().replace('saint ','st. ').replace('ste. ','sainte ').replace('’',"'"); s=re.sub(r'\(.*?\)','',s); return re.sub(r"[^a-z0-9]","",s)
-K={}
-for r in mun.itertuples():
-    K.setdefault((r.st,nk(r.lsad)),[]).append(r); K.setdefault((r.st,nk(r.name)),[]).append(r)
-AL={('32','Las Vegas Metropolitan Police Department'):'Las Vegas',('37','Charlotte-Mecklenburg'):'Charlotte',('15','Honolulu'):'Urban Honolulu',('47','Metropolitan Nashville Police Department'):'Nashville-Davidson metropolitan government (balance)',('21','Louisville Metro'):'Louisville/Jefferson County metro government (balance)',('21','Lexington'):'Lexington-Fayette',('13','Athens-Clarke County'):'Athens-Clarke County unified government (balance)',('06','Ventura'):'San Buenaventura (Ventura)',('34','Camden County Police Department'):'Camden',('25','Weymouth'):'Weymouth Town',('25','Barnstable'):'Barnstable Town',('25','Amherst'):'Amherst Town'}
-WIDE={}
-ws=openpyxl.load_workbook(f'{R}/fbi/Table8.xlsx',data_only=True).active; st=None; tot=mp=0; miss=[]; nm=0
-for r in ws.iter_rows(min_row=5,values_only=True):
-    if r[0]: st=fips.get(re.sub(r'[\d, ]+$','',str(r[0])).strip().lower(),None)
-    if not st or not r[1] or np.isnan(num(r[2])): continue
-    c=re.sub(r'\d+(, ?\d+)*$','',str(r[1])).strip(); cty=None
-    m=re.match(r'(.+?), (.+?) County$',c); 
-    if m: c,cty=m.groups()
-    P=num(r[2]); tot+=P; al=AL.get((st,c)); cand=K.get((st,nk(c)),[]) if not al else [x for x in mun.itertuples() if x.st==st and (x.name==al or x.lsad==al or x.lsad.startswith(al) or nk(x.name)==nk(al))]
-    if not cand and c.endswith(' Township'): cand=[x for x in K.get((st,nk(c[:-9])),[]) if 'township' in x.lsad.lower()]
-    if not cand: 
-        for suf in (' City',' Town',' Village',' Borough'):
-            if c.endswith(suf): cand=cand or K.get((st,nk(c[:-len(suf)])),[])
-        if not cand: cand=K.get((st,nk(c+' city')),[])
-    cand=list({x.id:x for x in cand}.values())
-    if cty and len(cand)>1: cand=[x for x in cand if nk(str(x.county))==nk(cty)] or cand
-    if len(cand)>1:
-        cand=sorted(cand,key=lambda x:abs(float(x.pop or 0)-P))
-    if al: print('alias',c,'->',[(x.id,x.lsad,x.pop) for x in cand[:3]])
-    if cand and P>0 and (al or 0.5<(float(cand[0].pop or 0)+50)/(P+50)<2):
-        k=('mu',cand[0].id); v=[P]+[num(z) for z in r[3:12]]
-        if k not in CR: CR[k]=v; mp+=P; nm+=1; continue
-    miss.append((P,st,c,[(x.name,x.pop) for x in cand[:2]]))
-print('fbi cities matched',nm,'of',nm+len(miss),'pop share',round(mp/tot,4)); print(sorted(miss,reverse=True,key=lambda z:z[0])[:40])
+found,miss=fbi.match(openpyxl.load_workbook(f'{R}/fbi/Table8.xlsx',data_only=True).active.iter_rows(min_row=5,values_only=True),*fbi.towns())
+for k,(v,_) in found.items(): CR[('mu',k)]=v
+print(sorted(miss,reverse=True,key=lambda z:z[0])[:40])
 us=[341784857,1119768,14085,123332,168927,813424,5245768,661800,3910502,673466]; CR[('us','')]=us
 json.dump({f'{a}|{b}':v for (a,b),v in CR.items()},open(f'{B}/fbi.json','w'))
 assert (D.drop(columns=['pop']).min()>=0).all(), D.min()
