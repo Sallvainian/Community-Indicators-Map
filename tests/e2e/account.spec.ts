@@ -202,6 +202,55 @@ test('a saved city opens as the whole city', async ({ page }, info) => {
   await expect(page.getByRole('button', { name: '★ Saved' })).toBeVisible();
 });
 
+test('a saved spot keeps its own neighborhood’s crime numbers', async ({ page }, info) => {
+  await signIn(page, 'Google', someone('ann', info));
+  // Kenny shares a census area with a bigger neighbor
+  const expected = await page.evaluate(async () => {
+    const { r } = await (await fetch('/data/nb.json')).json();
+    const kenny = r.find((n: { n: string }) => n.n === 'Kenny');
+    const [killed, robbed, hurt] = kenny.c['2025'];
+    const headers = { 'content-type': 'application/json' };
+    await fetch('/api/places', { method: 'POST', headers, body: JSON.stringify({ kind: 't', name: 'My spot', lng: kenny.x, lat: kenny.y }) });
+    return Math.round((1e5 * (killed + robbed + hurt)) / kenny.pop) / 100;
+  });
+  await page.reload();
+  await mapReady(page);
+  await openList(page);
+  await places(page).click();
+  await expect(page.locator('#info header')).toContainText('Kenny, Minneapolis');
+  await expect(page.locator('#info')).toContainText('Crime here is for all of Kenny');
+  const row = page.locator('#info tr').filter({ has: page.getByRole('button', { name: 'Violent crime', exact: true }) });
+  const shown = Number(await row.locator('td').first().textContent());
+  expect(Math.abs(shown - expected)).toBeLessThan(0.051); // the page rounds to one decimal
+});
+
+test('a name being typed survives a redraw, and Escape only cancels the naming', async ({ page }, info) => {
+  await signIn(page, 'Google', someone('ann', info));
+  await openNeighborhood(page);
+  await page.getByRole('button', { name: '☆ Save' }).click();
+  const name = page.getByLabel('Name for this place');
+  await expect(name).toBeFocused();
+  await name.fill('Grand');
+  await page.evaluate('card()'); // what happens when the margins finish loading
+  await expect(name).toBeFocused();
+  await page.keyboard.type('ma');
+  await expect(name).toHaveValue('Grandma');
+  await page.keyboard.press('Escape');
+  await expect(name).toBeHidden();
+  await expect(page.locator('#info header')).toContainText('Keewaydin, Minneapolis');
+});
+
+test('clicking Save twice saves once', async ({ page }, info) => {
+  await signIn(page, 'Google', someone('ann', info));
+  await page.evaluate(`(() => { const o = ST.get('27'), i = o.m.n.indexOf('Edina'); choose({ kind: 'm', o, i, G: o.G, s: o.Mu[i], X: o.m.X[i], Y: o.m.Y[i] }); })()`);
+  await page.getByRole('button', { name: '☆ Save' }).evaluate((b: HTMLButtonElement) => { b.click(); b.click(); });
+  await expect(page.getByRole('button', { name: '★ Saved' })).toBeVisible();
+  await page.reload();
+  await mapReady(page);
+  await openList(page);
+  await expect(places(page)).toHaveCount(1);
+});
+
 test('saving while signed out opens the sign-in card', async ({ page }) => {
   await openMap(page);
   await openNeighborhood(page);

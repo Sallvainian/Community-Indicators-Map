@@ -18,7 +18,8 @@ function look(h){                           // its names and its numbers
   if(h.kind==='s')return {h,title:US.s.n[i],sub:nf(US.s.pop[i])+' people',short:US.s.n[i],ab:US.s.ab[i],what:'state',v:k=>(US.s.v[k]||[])[i]};
   if(h.kind==='c'){const s=US.s.id.indexOf(US.c.id[i].slice(0,2));return {h,s,title:US.c.n[i]+', '+US.s.ab[s],sub:nf(US.c.pop[i])+' people',short:US.c.n[i].replace(' County',' Co.'),what:'county',v:k=>(US.c.v[k]||[])[i]};}
   if(h.kind==='m')return {h,title:o.m.n[i]+', '+US.s.ab[o.i],sub:'Whole city · '+nf(o.m.pop[i])+' people',short:o.m.n[i],what:'whole city',v:k=>(o.m.v[k]||[])[i]};
-  let n=nameT(o,i);if(h.nbi!=null){const r=NB.r[h.nbi];n={...n,nb:r,title:r.n+', '+r.city};}
+  let n=nameT(o,i),q=h.nbi;if(q==null&&h.kept){q=nbAt(h.X,h.Y);if(q<0)q=null;}   // a saved spot: the neighborhood it lies in, not the one most of its census area is in
+  if(q!=null){const r=NB.r[q];n={...n,nb:r,title:r.n+', '+r.city};}
   return {h,n,nb:n.nb,title:h.label||n.title,sub:(h.label?n.title+' · ':'')+n.sub+' · '+nf(o.t.pop[i])+' people',short:h.label||(n.nb?n.nb.n:n.title.replace(/, [A-Z]{2}$/,'')),what:'area '+o.t.n[i],
     v:k=>CRIME.has(k)?(n.nb?nbVal(n.nb,k):null):(o.t.v[k]||[])[i]};
 }
@@ -26,12 +27,12 @@ function around(p){                         // what one place is set against, be
   const {h,n}=p;if(h.kind==='s')return null;
   return look(h.kind==='c'?{kind:'s',i:p.s}:h.kind==='m'?{kind:'s',i:h.o.i}:n.m>=0?{kind:'m',o:h.o,i:n.m}:n.c!=null?{kind:'c',i:n.c}:{kind:'s',i:h.o.i});
 }
-const same=(a,b)=>a.kind===b.kind&&a.i===b.i&&a.o===b.o;
+const same=(a,b)=>a.kind===b.kind&&a.i===b.i&&a.o===b.o&&look(a).nb===look(b).nb;   // two neighborhoods can share a census area
 
 let pendingPick=null;
 function tryPick(){
   const p=pendingPick,t=p.city?cityAt(p.X,p.Y,p.name):tractAt(p.X,p.Y);if(!t)return;pendingPick=null;
-  choose({kind:p.city?'m':'t',...t,G:t.o.G,s:(p.city?t.o.Mu:t.o.T)[t.i],X:p.X,Y:p.Y,label:p.label});
+  choose({kind:p.city?'m':'t',...t,G:t.o.G,s:(p.city?t.o.Mu:t.o.T)[t.i],X:p.X,Y:p.Y,label:p.label,kept:true});
 }
 function fold(v){                           // put the details card away, or bring it back with the same place in it
   folded=v;closePop();const tab=$('infotab');$('info').classList.toggle('off',v);$('app').classList.toggle('open',!!sel&&!v);$('app').classList.toggle('cmp',!!cmp);

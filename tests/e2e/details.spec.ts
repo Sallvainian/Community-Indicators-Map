@@ -125,6 +125,21 @@ test('compares three places side by side', async ({ page }) => {
   await expect(page.locator('#info header')).toContainText('Keewaydin, Minneapolis');
 });
 
+test('two neighborhoods in the same census area can be compared', async ({ page }) => {
+  await page.evaluate(`(() => {
+    const n = NB.r.findIndex((r) => r.n === 'Kenny'), k = NB.r[n], t = tractAt(k.X, k.Y), b = t.o.T[t.i].bb, steps = [...Array(40).keys()];
+    let other; // a point in the same census area but another neighborhood
+    for (const i of steps) for (const j of steps) {
+      const X = t.o.G.ox + b[0] + (b[2] - b[0]) * i / 39, Y = t.o.G.oy + b[1] + (b[3] - b[1]) * j / 39, q = nbAt(X, Y), u = tractAt(X, Y);
+      if (!other && q >= 0 && q !== n && u && u.i === t.i) other = { X, Y, q };
+    }
+    const pick = (i, X, Y) => choose({ kind: 'n', i, G: NB.G, s: NB.N[i], X, Y });
+    pick(n, k.X, k.Y); compare(); pick(other.q, other.X, other.Y); pick(other.q, other.X, other.Y);
+  })()`);
+  await expect(columns(page)).toHaveCount(2); // the repeated click adds nothing
+  await expect(columns(page).first()).toHaveText('Kenny');
+});
+
 test('everything works from the keyboard', async ({ page }) => {
   const middle = () => page.evaluate('[view.cx, view.cy]') as Promise<number[]>;
   const [x, y] = await middle();
