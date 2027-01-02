@@ -3,12 +3,36 @@
   // Served at https://community-indicators-map.sallvain.workers.dev/ -- the name
   // is the first label of that host, so renaming the Worker moves the site.
   "name": "community-indicators-map",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-09-21",
   // Opt out of wrangler's anonymous usage telemetry.
   "send_metrics": false,
-  // Files only, no Worker script and no build step: site/ is served as it is.
+  // site/ is served as it is, with no build step. Only /api/ runs the Worker.
   // A missing file is a real 404, which the map shows as "did not load".
   "assets": {
-    "directory": "./site"
+    "directory": "./site",
+    "run_worker_first": ["/api/*"]
+  },
+  // Accounts and saved places.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "community-indicators-map",
+      "jurisdiction": "us"
+    }
+  ],
+  // Names only. The values are in fnox.toml, encrypted, and on Cloudflare.
+  "secrets": {
+    "required": [
+      "BETTER_AUTH_SECRET",
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET",
+      "GITHUB_CLIENT_ID",
+      "GITHUB_CLIENT_SECRET",
+      "APPLE_CLIENT_ID",
+      "APPLE_TEAM_ID",
+      "APPLE_KEY_ID",
+      "APPLE_PRIVATE_KEY"
+    ]
   }
 }

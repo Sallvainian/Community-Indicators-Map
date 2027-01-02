@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The same site for npm test, with stand-ins for Google, GitHub and Apple.
+  // Never deployed. None of these values are real keys.
+  "name": "community-indicators-map-test",
+  "main": "worker/test-entry.ts",
+  "compatibility_date": "2026-09-21",
+  "send_metrics": false,
+  "assets": {
+    "directory": "./site",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "community-indicators-map-test" }],
+  "vars": {
+    "BETTER_AUTH_SECRET": "only-for-tests-only-for-tests-only-for-tests",
+    "GOOGLE_CLIENT_ID": "test-google",
+    "GOOGLE_CLIENT_SECRET": "test",
+    "GITHUB_CLIENT_ID": "test-github",
+    "GITHUB_CLIENT_SECRET": "test",
+    "APPLE_CLIENT_ID": "test-apple",
+    "APPLE_TEAM_ID": "TESTTEAM01",
+    "APPLE_KEY_ID": "TESTKEY001"
+  }
+}
