@@ -157,7 +157,9 @@ test('everything works from the keyboard', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Put this panel away' })).toBeFocused();
 
   const control = how(page, 'Violent crime');
-  while (!(await control.evaluate((b) => b === document.activeElement))) {
+  // Asked of the page in one go: late numbers redraw the card, and a button found a moment ago may be a replaced one
+  const on = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
+  while ((await on()) !== 'How sure is this? Violent crime') {
     await page.keyboard.press('Tab');
     const ring = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);
     expect(ring).toBe('solid');
