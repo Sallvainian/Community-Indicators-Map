@@ -143,9 +143,8 @@ After a refresh:
 
 These need a decision or could not be confirmed.
 
-- **Two notices are missing from the live site.** Saint Paul's disclaimer and CDC's
-  statements (no endorsement, and free from the CDC) are on this page, but not on the map or
-  beside its data files. Both sources ask for them wherever their material is used.
+- **The data files carry no notices.** Saint Paul's disclaimer and CDC's statements are on this
+  page and in the map's "i" panel, but not inside the files in `site/data/`.
 - **FBI terms.** The FBI's own legal page could not be opened (it refused the request), and no
   terms came with the tables. The entry above rests on the Justice Department's policy.
 - **School locations.** Which file and year the pins came from was not written down. The
