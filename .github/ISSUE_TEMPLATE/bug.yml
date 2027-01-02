@@ -1,0 +1,47 @@
+name: Something is not working
+description: The map looks wrong, will not load, or does not do what you expect.
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Please leave out home addresses and other private information, including in screenshots.
+        For a security problem, use the [private form](https://github.com/Sallvainian/Community-Indicators-Map/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect to see?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      placeholder: |
+        1. Open the map
+        2. Search for ...
+        3. Click ...
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: What were you using?
+      options:
+        - Computer
+        - Phone
+        - Tablet
+        - More than one of these
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Which browser?
+      placeholder: For example, Safari on an iPhone
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: A screenshot often helps.
