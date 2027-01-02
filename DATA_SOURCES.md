@@ -19,7 +19,7 @@ This page records what the sources say. It is not legal advice.
 | Source | What the map uses it for | Years | Terms the source gives |
 | --- | --- | --- | --- |
 | **U.S. Census Bureau**, [American Community Survey](https://www.census.gov/programs-surveys/acs) five-year estimates, 20 tables | Income, work, education, people, housing, health insurance, with their margins of error | 2020 to 2024, and 2015 to 2019 for what came before | No copyright. [Asks to be cited as the source](https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2024/TGRSHP2024_TechDoc_Ch1.pdf) (section 1.2) |
-| **U.S. Census Bureau**, [map outlines](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html), highways, lakes, ZIP code list, land areas, and the list matching 2010 and 2020 small areas | Borders, roads, water, search, and telling which places kept their borders | 2024, and 2019 for the older land areas | Free to use, but the Census Bureau **must be credited**. TIGER/Line is its registered trademark. The outline, road and water files say so themselves; the ZIP code list has no notice of its own |
+| **U.S. Census Bureau**, [map outlines](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html), highways, lakes, ZIP code list, land areas, and the list matching 2010 and 2020 small areas | Borders, roads, water, search, and telling which places kept their borders | 2024, and 2019 for the older land areas | Free to use, but the Census Bureau **must be credited**. TIGER/Line is its registered trademark. The outline, road and water files say so themselves. The ZIP code, land area and matching lists have no notice of their own |
 | **U.S. Census Bureau**, 2020 Census blocks for Minnesota | How many people live in each Minneapolis and St. Paul neighborhood | 2020 | Same as above |
 | **CDC PLACES**, 2025 release: [small areas](https://data.cdc.gov/d/yjkw-uj5s), [counties](https://data.cdc.gov/d/i46a-9kgh), [cities](https://data.cdc.gov/d/eav7-hnsx) | Obesity, with the CDC's range for it | 2023 health survey, combined with Census figures | Marked "Public Domain". See [CDC's conditions](#cdc) |
 | **CDC Mapping Injury, Overdose, and Violence**: [small areas](https://data.cdc.gov/d/4day-mt2f), [counties](https://data.cdc.gov/d/psx4-wq38), [states](https://data.cdc.gov/d/fpsi-y8tj), [country](https://data.cdc.gov/d/t6u2-f84c) | Killings, killings with a gun, overdose deaths | 2022 to 2024, averaged. Each year from 2019 (small areas: from 2022) for what came before. CDC last updated the files on December 7, 2026 | Marked as a U.S. government work. See [CDC's conditions](#cdc) |
@@ -29,7 +29,10 @@ This page records what the sources say. It is not legal advice.
 | **Open Sans typeface**, The Open Sans Project Authors | The lettering on the page. Google sends it to the visitor; no copy is kept here | | [SIL Open Font License 1.1](https://github.com/google/fonts/blob/main/ofl/opensans/OFL.txt) |
 
 The tools listed in `package.json` and `pipeline/requirements.txt` have their own licenses.
-They build and test the map and are not part of the site. The
+Most only build and test the map. Two also run sign-in on the live site: Better Auth and jose.
+They and the smaller packages they need are all under the MIT license. The Google, GitHub, Apple
+and Cloudflare logos on the sign-in card belong to those companies and are not under this
+project's license. The
 [code of conduct](CODE_OF_CONDUCT.md) is adapted from the Contributor Covenant and is under
 CC BY-SA 4.0, not MIT.
 
@@ -40,8 +43,8 @@ If you reuse `site/data/`, keep these with it.
 ### Census Bureau
 
 > Source: U.S. Census Bureau, American Community Survey 5-Year Estimates, 2020 to 2024 and
-> 2015 to 2019; 2024
-> Cartographic Boundary Files; 2024 TIGER/Line® Shapefiles; 2020 Census.
+> 2015 to 2019; 2024 Cartographic Boundary Files; 2024 TIGER/Line® Shapefiles; 2019 and 2024
+> Gazetteer Files; 2020 Census, with its list matching 2010 and 2020 census tracts.
 
 ### CDC
 
@@ -60,7 +63,8 @@ for credit and for a clear statement that CDC does not endorse the use.
 
 ### FBI
 
-> Source: Federal Bureau of Investigation, Crime in the United States, 2020 to 2025.
+> Source: Federal Bureau of Investigation, Crime in the United States, 2020 to 2025, and
+> estimated crimes file, 1979 to 2025.
 
 ### Minneapolis
 
