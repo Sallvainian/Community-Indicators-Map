@@ -167,4 +167,13 @@ export default {
       .first();
     return row ? json(row, 201) : json({ error: 'Full' }, 409);
   },
+
+  /** Once a day (wrangler.jsonc). Better Auth leaves sign-ins that have ended in the database, IP address and all. */
+  async scheduled(controller, env) {
+    const now = new Date(controller.scheduledTime).toISOString();
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM session WHERE expiresAt < ?').bind(now),
+      env.DB.prepare('DELETE FROM verification WHERE expiresAt < ?').bind(now),
+    ]);
+  },
 } satisfies ExportedHandler<Env>;

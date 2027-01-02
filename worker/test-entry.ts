@@ -64,4 +64,5 @@ export default {
   async fetch(request, env) {
     return worker.fetch(request, { ...env, APPLE_PRIVATE_KEY: await (key ??= appleKey()) });
   },
+  scheduled: worker.scheduled,
 } satisfies ExportedHandler<Env>;

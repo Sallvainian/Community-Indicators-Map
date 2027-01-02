@@ -13,6 +13,8 @@
     "directory": "./site",
     "run_worker_first": ["/api/*"]
   },
+  // Once a day, clears sign-ins that have ended. The time is UTC.
+  "triggers": { "crons": ["17 9 * * *"] },
   // Accounts and saved places.
   "d1_databases": [
     {

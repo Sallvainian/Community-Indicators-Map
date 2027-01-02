@@ -7,7 +7,7 @@ Explain changes in plain language, for a reader who does not write code.
 ## How it works
 
 - Plain HTML, CSS and JavaScript with no build step: `site/` is what Cloudflare serves. Do not add a framework or bundler unless asked.
-- `worker/index.ts` answers `/api/` only: signing in (Better Auth) and saved places, kept in a Cloudflare D1 database. `site/account.js` is its side of the page. The map works without either.
+- `worker/index.ts` answers `/api/` only: signing in (Better Auth) and saved places, kept in a Cloudflare D1 database. Once a day it also clears sign-ins that have ended. `site/account.js` is its side of the page. The map works without either.
 - `migrations/` builds that database. Never change a file there once it is live; add the next number.
 - `npm test` uses `wrangler.test.jsonc`, where `worker/test-entry.ts` stands in for Google, GitHub and Apple.
 - `site/map.js` draws everything on one canvas. `site/measures.js` holds the list of measures, their sources and the "where the numbers come from" text.
